@@ -9,7 +9,7 @@ on:
 
 # Four filters, each a different combination of these three paths:
 #   A. '**'                any file
-#   B. '.github/**.yml'    .yml files directly under .github/
+#   B. '.github/**/*.yml'    .yml files directly under .github/
 #   C. '**.md'             markdown files
 #
 # Filters:
@@ -43,17 +43,17 @@ jobs:
           filters: |
             f1-all-positive:
               - '**'
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '**.md'
             f2-all-excludes:
               - '**'
-              - '!.github/**.yml'
+              - '!.github/**/*.yml'
               - '!**.md'
             f3-yaml-or-md:
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '**.md'
             f4-yaml-not-md:
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '!**.md'
 
       - name: Summarize outputs
@@ -82,17 +82,17 @@ jobs:
           filters: |
             f1-all-positive:
               - '**'
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '**.md'
             f2-all-excludes:
               - '**'
-              - '!.github/**.yml'
+              - '!.github/**/*.yml'
               - '!**.md'
             f3-yaml-or-md:
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '**.md'
             f4-yaml-not-md:
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '!**.md'
 
       - name: Summarize outputs
@@ -121,17 +121,17 @@ jobs:
           filters: |
             f1-all-positive:
               - '**'
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '**.md'
             f2-all-excludes:
               - '**'
-              - '!.github/**.yml'
+              - '!.github/**/*.yml'
               - '!**.md'
             f3-yaml-or-md:
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '**.md'
             f4-yaml-not-md:
-              - '.github/**.yml'
+              - '.github/**/*.yml'
               - '!**.md'
 
       - name: Summarize outputs
