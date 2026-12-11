@@ -7,22 +7,27 @@ on:
     branches:
       - main
 
-# Each filter mixes positive and negative patterns so the three
-# predicate-quantifier values produce different outputs for the same changed
-# files:
+# Four filters, each a different combination of these three paths:
+#   A. '**'                any file
+#   B. '.github/**.yml'    .yml files directly under .github/
+#   C. '**.md'             markdown files
+#
+# Filters:
+#   f1-all-positive   : A, B, C            (all positive)
+#   f2-all-excludes   : A, !B, !C          (wildcard with two negatives)
+#   f3-yaml-or-md     : B, C               (two positives, no negative)
+#   f4-yaml-not-md    : B, !C              (one positive, one negative)
+#
+# Three predicate-quantifier values to compare:
 #   - some                : match ANY pattern (negatives count as patterns too)
 #   - every               : match ALL patterns (AND)
 #   - some-with-excludes  : match any POSITIVE pattern AND no NEGATIVE pattern
 #
-# How to test: push a commit (or open a PR) touching one file at a time and
-# compare the three jobs' summaries.
-#
-#   file touched                            hello-not-docs                 workflow-yaml                  scripts-not-shell
-#                                           some / every / some-with-excl  some / every / some-with-excl  some / every / some-with-excl
-#   hello/action.yml                        true / true  / true            true / false / true            true / true  / true
-#   hello/README.md (new)                   true / false / false           true / false / true            true / false / true
-#   .github/workflows/test_paths_filter.yml true / false / true            true / true  / true            true / false / true
-#   .github/scripts/say_hello.sh            true / true  / true            true / false / true            true / false / false
+# How to test: push a commit (or PR) touching one or more files and compare
+# the three jobs' summaries. Negations only cause divergence when the change
+# set actually contains a file that matches the negated pattern, so try
+# multi-file commits (e.g. one .md + one .yml) to see some vs some-with-excludes
+# split.
 
 jobs:
   filter-some:
@@ -36,15 +41,20 @@ jobs:
         with:
           predicate-quantifier: some
           filters: |
-            hello-not-docs:
-              - 'hello/**'
-              - '!hello/**/*.md'
-            workflow-yaml:
-              - '.github/**'
-              - '**/*.yml'
-            scripts-not-shell:
-              - '.github/scripts/**'
-              - '!**/*.sh'
+            f1-all-positive:
+              - '**'
+              - '.github/**.yml'
+              - '**.md'
+            f2-all-excludes:
+              - '**'
+              - '!.github/**.yml'
+              - '!**.md'
+            f3-yaml-or-md:
+              - '.github/**.yml'
+              - '**.md'
+            f4-yaml-not-md:
+              - '.github/**.yml'
+              - '!**.md'
 
       - name: Summarize outputs
         run: |
@@ -52,9 +62,10 @@ jobs:
             echo "## predicate-quantifier=some"
             echo "| filter | matched |"
             echo "| --- | --- |"
-            echo "| hello-not-docs | ${{ steps.filter.outputs.hello-not-docs }} |"
-            echo "| workflow-yaml | ${{ steps.filter.outputs.workflow-yaml }} |"
-            echo "| scripts-not-shell | ${{ steps.filter.outputs.scripts-not-shell }} |"
+            echo "| f1-all-positive | ${{ steps.filter.outputs.f1-all-positive }} |"
+            echo "| f2-all-excludes | ${{ steps.filter.outputs.f2-all-excludes }} |"
+            echo "| f3-yaml-or-md | ${{ steps.filter.outputs.f3-yaml-or-md }} |"
+            echo "| f4-yaml-not-md | ${{ steps.filter.outputs.f4-yaml-not-md }} |"
             echo "| changes | ${{ steps.filter.outputs.changes }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -69,15 +80,20 @@ jobs:
         with:
           predicate-quantifier: some-with-excludes
           filters: |
-            hello-not-docs:
-              - 'hello/**'
-              - '!hello/**/*.md'
-            workflow-yaml:
-              - '.github/**'
-              - '**/*.yml'
-            scripts-not-shell:
-              - '.github/scripts/**'
-              - '!**/*.sh'
+            f1-all-positive:
+              - '**'
+              - '.github/**.yml'
+              - '**.md'
+            f2-all-excludes:
+              - '**'
+              - '!.github/**.yml'
+              - '!**.md'
+            f3-yaml-or-md:
+              - '.github/**.yml'
+              - '**.md'
+            f4-yaml-not-md:
+              - '.github/**.yml'
+              - '!**.md'
 
       - name: Summarize outputs
         run: |
@@ -85,9 +101,10 @@ jobs:
             echo "## predicate-quantifier=some-with-excludes"
             echo "| filter | matched |"
             echo "| --- | --- |"
-            echo "| hello-not-docs | ${{ steps.filter.outputs.hello-not-docs }} |"
-            echo "| workflow-yaml | ${{ steps.filter.outputs.workflow-yaml }} |"
-            echo "| scripts-not-shell | ${{ steps.filter.outputs.scripts-not-shell }} |"
+            echo "| f1-all-positive | ${{ steps.filter.outputs.f1-all-positive }} |"
+            echo "| f2-all-excludes | ${{ steps.filter.outputs.f2-all-excludes }} |"
+            echo "| f3-yaml-or-md | ${{ steps.filter.outputs.f3-yaml-or-md }} |"
+            echo "| f4-yaml-not-md | ${{ steps.filter.outputs.f4-yaml-not-md }} |"
             echo "| changes | ${{ steps.filter.outputs.changes }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -102,15 +119,20 @@ jobs:
         with:
           predicate-quantifier: every
           filters: |
-            hello-not-docs:
-              - 'hello/**'
-              - '!hello/**/*.md'
-            workflow-yaml:
-              - '.github/**'
-              - '**/*.yml'
-            scripts-not-shell:
-              - '.github/scripts/**'
-              - '!**/*.sh'
+            f1-all-positive:
+              - '**'
+              - '.github/**.yml'
+              - '**.md'
+            f2-all-excludes:
+              - '**'
+              - '!.github/**.yml'
+              - '!**.md'
+            f3-yaml-or-md:
+              - '.github/**.yml'
+              - '**.md'
+            f4-yaml-not-md:
+              - '.github/**.yml'
+              - '!**.md'
 
       - name: Summarize outputs
         run: |
@@ -118,8 +140,9 @@ jobs:
             echo "## predicate-quantifier=every"
             echo "| filter | matched |"
             echo "| --- | --- |"
-            echo "| hello-not-docs | ${{ steps.filter.outputs.hello-not-docs }} |"
-            echo "| workflow-yaml | ${{ steps.filter.outputs.workflow-yaml }} |"
-            echo "| scripts-not-shell | ${{ steps.filter.outputs.scripts-not-shell }} |"
+            echo "| f1-all-positive | ${{ steps.filter.outputs.f1-all-positive }} |"
+            echo "| f2-all-excludes | ${{ steps.filter.outputs.f2-all-excludes }} |"
+            echo "| f3-yaml-or-md | ${{ steps.filter.outputs.f3-yaml-or-md }} |"
+            echo "| f4-yaml-not-md | ${{ steps.filter.outputs.f4-yaml-not-md }} |"
             echo "| changes | ${{ steps.filter.outputs.changes }} |"
           } >> "$GITHUB_STEP_SUMMARY"
