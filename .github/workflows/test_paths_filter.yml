@@ -1,0 +1,148 @@
+name: Test paths-filter predicate-quantifier
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+# Four filters, each a different combination of these three paths:
+#   A. '**'                any file
+#   B. '.github/**/*.yml'    .yml files directly under .github/
+#   C. '**.md'             markdown files
+#
+# Filters:
+#   f1-all-positive   : A, B, C            (all positive)
+#   f2-all-excludes   : A, !B, !C          (wildcard with two negatives)
+#   f3-yaml-or-md     : B, C               (two positives, no negative)
+#   f4-yaml-not-md    : B, !C              (one positive, one negative)
+#
+# Three predicate-quantifier values to compare:
+#   - some                : match ANY pattern (negatives count as patterns too)
+#   - every               : match ALL patterns (AND)
+#   - some-with-excludes  : match any POSITIVE pattern AND no NEGATIVE pattern
+#
+# How to test: push a commit (or PR) touching one or more files and compare
+# the three jobs' summaries. Negations only cause divergence when the change
+# set actually contains a file that matches the negated pattern, so try
+# multi-file commits (e.g. one .md + one .yml) to see some vs some-with-excludes
+# split.
+
+jobs:
+  filter-some:
+    name: predicate-quantifier=some (OR, default)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          predicate-quantifier: some
+          filters: |
+            f1-all-positive:
+              - '**'
+              - '.github/**/*.yml'
+              - '**.md'
+            f2-all-excludes:
+              - '**'
+              - '!.github/**/*.yml'
+              - '!**.md'
+            f3-yaml-or-md:
+              - '.github/**/*.yml'
+              - '**.md'
+            f4-yaml-not-md:
+              - '.github/**/*.yml'
+              - '!**.md'
+
+      - name: Summarize outputs
+        run: |
+          {
+            echo "## predicate-quantifier=some"
+            echo "| filter | matched |"
+            echo "| --- | --- |"
+            echo "| f1-all-positive | ${{ steps.filter.outputs.f1-all-positive }} |"
+            echo "| f2-all-excludes | ${{ steps.filter.outputs.f2-all-excludes }} |"
+            echo "| f3-yaml-or-md | ${{ steps.filter.outputs.f3-yaml-or-md }} |"
+            echo "| f4-yaml-not-md | ${{ steps.filter.outputs.f4-yaml-not-md }} |"
+            echo "| changes | ${{ steps.filter.outputs.changes }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  filter-some-with-excludes:
+    name: predicate-quantifier=some-with-excludes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            f1-all-positive:
+              - '**'
+              - '.github/**/*.yml'
+              - '**.md'
+            f2-all-excludes:
+              - '**'
+              - '!.github/**/*.yml'
+              - '!**.md'
+            f3-yaml-or-md:
+              - '.github/**/*.yml'
+              - '**.md'
+            f4-yaml-not-md:
+              - '.github/**/*.yml'
+              - '!**.md'
+
+      - name: Summarize outputs
+        run: |
+          {
+            echo "## predicate-quantifier=some-with-excludes"
+            echo "| filter | matched |"
+            echo "| --- | --- |"
+            echo "| f1-all-positive | ${{ steps.filter.outputs.f1-all-positive }} |"
+            echo "| f2-all-excludes | ${{ steps.filter.outputs.f2-all-excludes }} |"
+            echo "| f3-yaml-or-md | ${{ steps.filter.outputs.f3-yaml-or-md }} |"
+            echo "| f4-yaml-not-md | ${{ steps.filter.outputs.f4-yaml-not-md }} |"
+            echo "| changes | ${{ steps.filter.outputs.changes }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  filter-every:
+    name: predicate-quantifier=every (AND)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            f1-all-positive:
+              - '**'
+              - '.github/**/*.yml'
+              - '**.md'
+            f2-all-excludes:
+              - '**'
+              - '!.github/**/*.yml'
+              - '!**.md'
+            f3-yaml-or-md:
+              - '.github/**/*.yml'
+              - '**.md'
+            f4-yaml-not-md:
+              - '.github/**/*.yml'
+              - '!**.md'
+
+      - name: Summarize outputs
+        run: |
+          {
+            echo "## predicate-quantifier=every"
+            echo "| filter | matched |"
+            echo "| --- | --- |"
+            echo "| f1-all-positive | ${{ steps.filter.outputs.f1-all-positive }} |"
+            echo "| f2-all-excludes | ${{ steps.filter.outputs.f2-all-excludes }} |"
+            echo "| f3-yaml-or-md | ${{ steps.filter.outputs.f3-yaml-or-md }} |"
+            echo "| f4-yaml-not-md | ${{ steps.filter.outputs.f4-yaml-not-md }} |"
+            echo "| changes | ${{ steps.filter.outputs.changes }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
