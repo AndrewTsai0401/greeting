@@ -7,19 +7,22 @@ on:
     branches:
       - main
 
-# Each filter mixes positive and negative patterns so that `some` (OR) and
-# `every` (AND) produce different outputs for the same changed files.
+# Each filter mixes positive and negative patterns so the three
+# predicate-quantifier values produce different outputs for the same changed
+# files:
+#   - some                : match ANY pattern (negatives count as patterns too)
+#   - every               : match ALL patterns (AND)
+#   - some-with-excludes  : match any POSITIVE pattern AND no NEGATIVE pattern
 #
 # How to test: push a commit (or open a PR) touching one file at a time and
-# compare the two jobs' summaries.
+# compare the three jobs' summaries.
 #
-#   file touched                           hello-not-docs   workflow-yaml   scripts-not-shell
-#                                           some / every     some / every     some / every
-#   hello/action.yml                        true / true      true / false     true / true
-#   hello/README.md (new)                   true / false     true / false     true / false
-#   .github/workflows/test_paths_filter.yml true / false     true / true      true / false
-#   .github/scripts/say_hello.sh            true / true      true / false     true / false
-#   README.md (new, at root)                true / false     true / false     true / false
+#   file touched                            hello-not-docs                 workflow-yaml                  scripts-not-shell
+#                                           some / every / some-with-excl  some / every / some-with-excl  some / every / some-with-excl
+#   hello/action.yml                        true / true  / true            true / false / true            true / true  / true
+#   hello/README.md (new)                   true / false / false           true / false / true            true / false / true
+#   .github/workflows/test_paths_filter.yml true / false / true            true / true  / true            true / false / true
+#   .github/scripts/say_hello.sh            true / true  / true            true / false / true            true / false / false
 
 jobs:
   filter-some:
@@ -47,6 +50,39 @@ jobs:
         run: |
           {
             echo "## predicate-quantifier=some"
+            echo "| filter | matched |"
+            echo "| --- | --- |"
+            echo "| hello-not-docs | ${{ steps.filter.outputs.hello-not-docs }} |"
+            echo "| workflow-yaml | ${{ steps.filter.outputs.workflow-yaml }} |"
+            echo "| scripts-not-shell | ${{ steps.filter.outputs.scripts-not-shell }} |"
+            echo "| changes | ${{ steps.filter.outputs.changes }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  filter-some-with-excludes:
+    name: predicate-quantifier=some-with-excludes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            hello-not-docs:
+              - 'hello/**'
+              - '!hello/**/*.md'
+            workflow-yaml:
+              - '.github/**'
+              - '**/*.yml'
+            scripts-not-shell:
+              - '.github/scripts/**'
+              - '!**/*.sh'
+
+      - name: Summarize outputs
+        run: |
+          {
+            echo "## predicate-quantifier=some-with-excludes"
             echo "| filter | matched |"
             echo "| --- | --- |"
             echo "| hello-not-docs | ${{ steps.filter.outputs.hello-not-docs }} |"
